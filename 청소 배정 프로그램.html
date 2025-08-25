@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>청소 배정 프로그램</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --bg: #f8f6ff;
+      --zone: #e7eff6;
+      --btn: #b8c6db;
+      --btn-selected: #a7bfe8;
+      --text: #4b4b4b;
+      --title: #a7bfe8;
+      --border-radius: 16px;
+      --transition: 0.2s;
+    }
+    body {
+      background: var(--bg);
+      font-family: 'Pretendard', '맑은 고딕', sans-serif;
+      color: var(--text);
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 900px;
+      margin: 40px auto;
+      background: white;
+      border-radius: var(--border-radius);
+      box-shadow: 0 4px 24px rgba(160,180,220,0.12);
+      padding: 32px 24px 24px 24px;
+      box-sizing: border-box;
+    }
+    h1 {
+      color: var(--title);
+      text-align: center;
+      margin-bottom: 24px;
+      font-size: 2.2rem;
+      letter-spacing: 1px;
+    }
+    .input-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .input-row input[type="number"] {
+      width: 80px;
+      padding: 8px 12px;
+      border: none;
+      border-radius: var(--border-radius);
+      background: var(--zone);
+      font-size: 1.1rem;
+      color: var(--text);
+      outline: none;
+      transition: box-shadow var(--transition);
+    }
+    .input-row button {
+      background: var(--btn);
+      color: var(--text);
+      border: none;
+      border-radius: var(--border-radius);
+      padding: 10px 24px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background var(--transition), box-shadow var(--transition);
+      box-shadow: 0 2px 8px rgba(160,180,220,0.08);
+    }
+    .input-row button:hover {
+      background: var(--btn-selected);
+    }
+    .zones {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      margin-top: 10px;
+    }
+    .zone {
+      background: var(--zone);
+      border-radius: var(--border-radius);
+      padding: 18px 14px 14px 14px;
+      min-height: 120px;
+      box-shadow: 0 2px 8px rgba(160,180,220,0.07);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      transition: box-shadow var(--transition);
+    }
+    .zone-title {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: var(--title);
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+    .people-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .person-btn {
+      background: var(--btn);
+      color: var(--text);
+      border: none;
+      border-radius: 12px;
+      padding: 7px 16px;
+      font-size: 1rem;
+      margin-bottom: 4px;
+      cursor: pointer;
+      transition: background var(--transition), box-shadow var(--transition);
+      box-shadow: 0 1px 4px rgba(160,180,220,0.07);
+      outline: none;
+    }
+    .person-btn.selected {
+      background: var(--btn-selected);
+      font-weight: bold;
+      box-shadow: 0 2px 8px rgba(160,180,220,0.15);
+    }
+    .zones-table-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .zones-table {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      grid-template-areas:
+        "front-left front-right bokdo"
+        "back-left back-right bokdo";
+      gap: 20px 20px;
+      margin: 0 auto;
+      margin-top: 20px;
+      width: 100%;
+      max-width: 700px;
+      min-height: 320px;
+    }
+    .zone-front-left { grid-area: front-left; }
+    .zone-front-right { grid-area: front-right; }
+    .zone-back-left { grid-area: back-left; }
+    .zone-back-right { grid-area: back-right; }
+    .zone-bokdo {
+      grid-area: bokdo;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+    .zone-cell {
+      background: var(--zone);
+      border-radius: var(--border-radius);
+      padding: 18px 14px 14px 14px;
+      min-width: 120px;
+      min-height: 100px;
+      box-shadow: 0 2px 8px rgba(160,180,220,0.07);
+      vertical-align: top;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .special-room-row {
+      display: flex;
+      justify-content: center;
+      margin-top: 18px;
+    }
+    @media (max-width: 600px) {
+      .container {
+        padding: 12px 4px 16px 4px;
+      }
+      .zones {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>청소 배정 프로그램</h1>
+    <div class="input-row">
+      <label for="peopleNum">청소 인원 수:</label>
+      <input type="number" id="peopleNum" min="1" max="100" value="12">
+      <button id="assignBtn">배정</button>
+    </div>
+    <div class="zones-table-wrap">
+      <div class="zones-table" id="zones-table"></div>
+      <div class="special-room-row">
+        <div class="zone-cell zone" id="zone-특별실"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const ZONES = [
+      "교실 앞 왼쪽", "교실 앞 오른쪽",
+      "교실 뒤 왼쪽", "교실 뒤 오른쪽",
+      "복도", "특별실"
+    ];
+
+    let assignments = {};
+    let selected = null; // {zone, idx}
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function renderZonesTable() {
+      const zonesTable = document.getElementById('zones-table');
+      zonesTable.innerHTML = '';
+
+      // 교실 앞 왼쪽
+      const cell1 = makeZoneCell('교실 앞 왼쪽');
+      cell1.classList.add('zone-front-left');
+      zonesTable.appendChild(cell1);
+      // 교실 앞 오른쪽
+      const cell2 = makeZoneCell('교실 앞 오른쪽');
+      cell2.classList.add('zone-front-right');
+      zonesTable.appendChild(cell2);
+      // 복도 (세로로 2행 덮음)
+      const bokdoCell = makeZoneCell('복도');
+      bokdoCell.classList.add('zone-bokdo');
+      zonesTable.appendChild(bokdoCell);
+      // 교실 뒤 왼쪽
+      const cell3 = makeZoneCell('교실 뒤 왼쪽');
+      cell3.classList.add('zone-back-left');
+      zonesTable.appendChild(cell3);
+      // 교실 뒤 오른쪽
+      const cell4 = makeZoneCell('교실 뒤 오른쪽');
+      cell4.classList.add('zone-back-right');
+      zonesTable.appendChild(cell4);
+      // 특별실은 항상 아래쪽에 별도 렌더링 (HTML에 이미 있음)
+      renderSpecialRoom();
+    }
+
+    function renderSpecialRoom() {
+      const cell = document.getElementById('zone-특별실');
+      cell.innerHTML = '';
+      const title = document.createElement('div');
+      title.className = 'zone-title';
+      title.textContent = '특별실';
+      cell.appendChild(title);
+      const peopleList = document.createElement('div');
+      peopleList.className = 'people-list';
+      (assignments['특별실'] || []).forEach((person, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'person-btn';
+        let num = (person.match(/\d+/) || [idx+1])[0];
+        btn.textContent = `${num}번`;
+        if (selected && selected.zone === '특별실' && selected.idx === idx) {
+          btn.classList.add('selected');
+        }
+        btn.onclick = () => selectPerson('특별실', idx);
+        peopleList.appendChild(btn);
+      });
+      cell.appendChild(peopleList);
+    }
+
+    function makeZoneCell(zone) {
+      const cell = document.createElement('div');
+      cell.className = 'zone-cell zone';
+      const title = document.createElement('div');
+      title.className = 'zone-title';
+      title.textContent = zone;
+      cell.appendChild(title);
+      const peopleList = document.createElement('div');
+      peopleList.className = 'people-list';
+      (assignments[zone] || []).forEach((person, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'person-btn';
+        let num = (person.match(/\d+/) || [idx+1])[0];
+        btn.textContent = `${num}번`;
+        if (selected && selected.zone === zone && selected.idx === idx) {
+          btn.classList.add('selected');
+        }
+        btn.onclick = () => selectPerson(zone, idx);
+        peopleList.appendChild(btn);
+      });
+      cell.appendChild(peopleList);
+      return cell;
+    }
+
+    // 기존 renderZonesTable을 배정, 교환, 초기화 시 호출
+    function assignPeople() {
+      const num = parseInt(document.getElementById('peopleNum').value, 10);
+      if (isNaN(num) || num < 1) {
+        alert('올바른 인원 수를 입력하세요.');
+        return;
+      }
+      let people = [];
+      for (let i = 1; i <= num; i++) {
+        people.push(`${i}`); // 숫자만 저장
+      }
+      shuffle(people);
+      assignments = {};
+      for (let i = 0; i < ZONES.length; i++) {
+        assignments[ZONES[i]] = [];
+      }
+      for (let i = 0; i < people.length; i++) {
+        assignments[ZONES[i % ZONES.length]].push(people[i]);
+      }
+      selected = null;
+      renderZonesTable();
+    }
+
+    function selectPerson(zone, idx) {
+      if (!selected) {
+        selected = {zone, idx};
+        renderZonesTable();
+      } else {
+        // 같은 사람 다시 클릭하면 선택 해제
+        if (selected.zone === zone && selected.idx === idx) {
+          selected = null;
+          renderZonesTable();
+          return;
+        }
+        // 교환
+        const temp = assignments[selected.zone][selected.idx];
+        assignments[selected.zone][selected.idx] = assignments[zone][idx];
+        assignments[zone][idx] = temp;
+        selected = null;
+        renderZonesTable();
+      }
+    }
+
+    document.getElementById('assignBtn').onclick = assignPeople;
+    // 최초 렌더링
+    assignPeople();
+  </script>
+</body>
+</html>
